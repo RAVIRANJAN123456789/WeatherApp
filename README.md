@@ -2,6 +2,8 @@
 
 > Check the sky’s credit score before you step out.
 
+**Live:** https://skycred-weather-five.vercel.app
+
 A single-page, CRED-styled weather lookup. Type a city — or tap one of ten popular
 ones — and get the current conditions on a dark “credit card”, complete with a
 one-line, plain-language weather verdict.
