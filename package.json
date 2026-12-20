@@ -1,0 +1,13 @@
+{
+  "name": "skycred-weather",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SKYCRED — a CRED-styled single-page weather lookup.",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel deploy --prod"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
