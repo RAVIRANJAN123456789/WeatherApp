@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SKYCRED · Weather</title>
+<meta name="description" content="Check the sky’s credit score before you step out. Current weather for any city, on one dark card." />
+<meta name="theme-color" content="#07070B" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFE7A3'/%3E%3Cstop offset='1' stop-color='%238A6BFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle'%3E%E2%98%81%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#07070B;
+    --ink:#F4F1EA;
+    --muted:#8B8798;
+    --muted-2:#A7A2B8;
+    --gold-1:#FFE7A3;
+    --gold-2:#E4BE63;
+    --gold-3:#B98B33;
+    --violet:#8A6BFF;
+    --violet-2:#C0A8FF;
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.05);
+    --font-display:"Sora", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-ui:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono:ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", monospace;
+    --gold-grad:linear-gradient(135deg,#FFE9A8 0%,#E9C46A 38%,#C79A3C 68%,#8A6A22 100%);
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    min-height:100vh;
+    padding:30px 18px 0;
+    display:flex;
+    justify-content:center;
+    background:
+      radial-gradient(900px 620px at 10% -10%, rgba(124,92,255,.22), transparent 62%),
+      radial-gradient(820px 520px at 96% 4%, rgba(233,196,106,.11), transparent 64%),
+      radial-gradient(760px 720px at 50% 118%, rgba(124,92,255,.12), transparent 66%),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--font-ui);
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  ::selection{background:rgba(228,190,99,.28);color:#fff}
+  :focus-visible{outline:2px solid rgba(228,190,99,.75);outline-offset:3px;border-radius:10px}
+
+  .shell{width:100%;max-width:760px;display:flex;flex-direction:column}
+
+  /* ---------- masthead ---------- */
+  .masthead{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .mark{
+    width:46px;height:46px;flex:0 0 auto;border-radius:15px;
+    display:grid;place-items:center;font-size:22px;line-height:1;
+    background:linear-gradient(140deg, var(--gold-1) 0%, var(--gold-2) 34%, var(--violet) 100%);
+    box-shadow:0 12px 30px -12px rgba(228,190,99,.55), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -8px 18px rgba(0,0,0,.18);
+  }
+  .wordmark{
+    font-family:var(--font-display);
+    font-weight:700;font-size:19px;letter-spacing:.2em;
+    white-space:nowrap;
+  }
+  .wordmark span{
+    background:var(--gold-grad);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:7px 12px;border-radius:999px;
+    border:1px solid rgba(228,190,99,.28);
+    background:rgba(228,190,99,.06);
+    color:var(--gold-1);
+    font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .badge .dot{
+    width:6px;height:6px;border-radius:50%;background:#7CF6B0;
+    box-shadow:0 0 0 0 rgba(124,246,176,.5);
+    animation:pulse 2.6s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(124,246,176,.45)}
+    70%{box-shadow:0 0 0 7px rgba(124,246,176,0)}
+    100%{box-shadow:0 0 0 0 rgba(124,246,176,0)}
+  }
+
+  .tagline{
+    margin:20px 0 26px;
+    color:var(--muted-2);font-size:14.5px;letter-spacing:.01em;
+  }
+  .tagline em{
+    font-style:normal;font-weight:600;
+    background:linear-gradient(100deg,var(--gold-1),var(--violet-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+
+  /* ---------- search ---------- */
+  .search{
+    display:grid;grid-template-columns:1fr auto;gap:10px;
+  }
+  .search input{
+    height:58px;width:100%;
+    padding:0 18px;border-radius:17px;
+    background:rgba(255,255,255,.045);
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-family:var(--font-ui);font-size:15px;
+    transition:border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .search input::placeholder{color:#6F6B7E}
+  .search input:hover{background:rgba(255,255,255,.06)}
+  .search input:focus{
+    outline:none;
+    border-color:rgba(228,190,99,.55);
+    background:rgba(255,255,255,.06);
+    box-shadow:0 0 0 4px rgba(228,190,99,.10);
+  }
+  .btn-search{
+    height:58px;padding:0 26px;border:0;border-radius:17px;cursor:pointer;
+    background:var(--gold-grad);
+    color:#17110A;
+    font-family:var(--font-ui);font-size:14px;font-weight:700;letter-spacing:.01em;
+    box-shadow:0 14px 34px -16px rgba(228,190,99,.8), inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .15s ease, filter .2s ease, box-shadow .2s ease;
+  }
+  .btn-search:hover{filter:brightness(1.06);box-shadow:0 18px 40px -16px rgba(228,190,99,.9), inset 0 1px 0 rgba(255,255,255,.5)}
+  .btn-search:active{transform:translateY(1px) scale(.995)}
+
+  /* ---------- chips ---------- */
+  .chips{
+    display:flex;flex-wrap:wrap;gap:8px;
+    margin:14px 0 4px;
+  }
+  .chip{
+    appearance:none;cursor:pointer;
+    padding:8px 14px;border-radius:999px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.025);
+    color:#C6C1D4;
+    font-family:var(--font-ui);font-size:12.5px;font-weight:500;
+    transition:border-color .18s ease, color .18s ease, background .18s ease, transform .18s ease;
+  }
+  .chip:hover{border-color:rgba(228,190,99,.45);color:#F1E7CE;background:rgba(228,190,99,.06)}
+  .chip:active{transform:scale(.97)}
+  .chip[aria-pressed="true"]{
+    background:var(--gold-grad);
+    border-color:transparent;
+    color:#17110A;font-weight:700;
+    box-shadow:0 10px 26px -14px rgba(228,190,99,.85);
+  }
+
+  /* ---------- status ---------- */
+  .status{
+    min-height:30px;margin:18px 0 0;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    font-size:13px;color:var(--muted-2);text-align:center;
+  }
+  .status:empty{display:none}
+  .status.is-error{color:#FF8C93}
+  .spinner{
+    width:16px;height:16px;flex:0 0 auto;border-radius:50%;
+    border:2px solid rgba(228,190,99,.22);
+    border-top-color:var(--gold-1);
+    animation:spin .75s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- card ---------- */
+  .card{
+    position:relative;overflow:hidden;
+    margin:18px 0 0;padding:26px 26px 22px;
+    border-radius:28px;
+    border:1px solid rgba(228,190,99,.20);
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(228,190,99,.10), transparent 58%),
+      radial-gradient(100% 120% at 0% 100%, rgba(124,92,255,.14), transparent 60%),
+      linear-gradient(160deg, #14141C 0%, #0F0F16 46%, #0B0B11 100%);
+    box-shadow:
+      0 40px 90px -40px rgba(0,0,0,.95),
+      0 2px 0 rgba(255,255,255,.04) inset,
+      0 -40px 80px -60px rgba(138,107,255,.5) inset;
+    animation:cardIn .5s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(118deg, transparent 38%, rgba(255,255,255,.055) 48%, rgba(255,255,255,.015) 52%, transparent 62%);
+    opacity:.9;
+  }
+  .card::after{
+    content:"";position:absolute;left:26px;right:26px;top:0;height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,231,163,.55), rgba(138,107,255,.5), transparent);
+    opacity:.55;
+  }
+  @keyframes cardIn{
+    from{opacity:0;transform:translateY(14px) scale(.985)}
+    to{opacity:1;transform:none}
+  }
+
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .card-brand{
+    font-family:var(--font-display);font-weight:700;font-size:10px;
+    letter-spacing:.26em;
+    background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .card-kicker{
+    font-size:8.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#6F6B7E;
+  }
+  .card-top-right{display:flex;align-items:center;gap:10px;color:rgba(228,190,99,.65)}
+  .wave{width:20px;height:20px}
+
+  .place{margin:22px 0 0}
+  .place h1{
+    margin:0;
+    font-family:var(--font-display);font-weight:600;font-size:31px;line-height:1.12;
+    letter-spacing:-.015em;
+    overflow-wrap:anywhere;
+  }
+  .place .region{margin:6px 0 0;font-size:12.5px;color:var(--muted);letter-spacing:.01em}
+  .place .region:empty{display:none}
+  .localtime{
+    display:flex;align-items:center;gap:7px;
+    margin:10px 0 0;font-size:11px;letter-spacing:.06em;color:#7E7A8D;
+    text-transform:uppercase;
+  }
+  .localtime::before{
+    content:"";width:5px;height:5px;border-radius:50%;
+    background:var(--gold-2);box-shadow:0 0 8px rgba(228,190,99,.9);
+  }
+
+  .reading{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+    margin:20px 0 0;padding-top:18px;
+    border-top:1px dashed rgba(255,255,255,.09);
+  }
+  .temp-wrap{display:flex;align-items:flex-start;gap:2px;min-width:0}
+  .temp{
+    font-family:var(--font-display);font-weight:600;
+    font-size:66px;line-height:.92;letter-spacing:-.035em;
+    background:linear-gradient(180deg,#FFFFFF 8%,#E7E1F6 58%,#B8ADD8 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .deg{
+    font-family:var(--font-display);font-weight:600;font-size:24px;line-height:1;
+    color:var(--gold-2);padding-top:6px;
+  }
+  .condition{
+    display:flex;align-items:center;gap:10px;
+    padding-bottom:6px;min-width:0;
+  }
+  .condition img{width:42px;height:42px;flex:0 0 auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+  .condition .cond-text{
+    font-size:13px;color:#DAD5E6;text-align:right;line-height:1.35;
+    overflow-wrap:anywhere;
+  }
+  .condition .feels{
+    display:block;margin-top:2px;font-size:11px;color:#7E7A8D;letter-spacing:.02em;
+  }
+
+  /* ---------- mood ---------- */
+  .mood{
+    display:flex;align-items:center;gap:12px;
+    margin:20px 0 0;padding:13px 15px;
+    border-radius:16px;
+    border:1px solid rgba(138,107,255,.30);
+    background:rgba(138,107,255,.11);
+    transition:background .3s ease, border-color .3s ease;
+  }
+  .mood .emoji{font-size:21px;line-height:1;flex:0 0 auto}
+  .mood .label{
+    display:block;
+    font-family:var(--font-display);font-weight:600;font-size:13.5px;letter-spacing:.01em;
+  }
+  .mood .advice{display:block;margin-top:2px;font-size:11.5px;color:#A9A3BC;line-height:1.4}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 0}
+  .stat{
+    padding:12px 12px 13px;border-radius:15px;
+    border:1px solid var(--line-2);
+    background:rgba(255,255,255,.028);
+  }
+  .stat .k{
+    display:block;font-size:8.5px;font-weight:600;letter-spacing:.16em;
+    text-transform:uppercase;color:#726E81;
+  }
+  .stat .v{
+    display:block;margin-top:6px;
+    font-family:var(--font-display);font-weight:600;font-size:19px;letter-spacing:-.01em;
+    color:#EFEAF7;
+  }
+  .stat .u{font-size:11px;font-weight:500;color:#8B8798;margin-left:2px;letter-spacing:0}
+
+  .card-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin:18px 0 0;padding-top:14px;
+    border-top:1px dashed rgba(255,255,255,.09);
+    font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#5E5A6C;
+  }
+  .card-foot .num{letter-spacing:.24em;color:#8B8798}
+
+  /* ---------- json ---------- */
+  .json{
+    margin:16px 0 0;
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:rgba(255,255,255,.022);
+    overflow:hidden;
+    animation:cardIn .45s .06s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .json-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:9px 10px;
+    border-bottom:1px solid var(--line-2);
+    background:rgba(255,255,255,.015);
+  }
+  .tabs{display:flex;gap:4px;background:rgba(0,0,0,.35);padding:3px;border-radius:11px;border:1px solid var(--line-2)}
+  .tab{
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:7px 12px;border-radius:8px;
+    color:#8B8798;font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:.02em;
+    transition:color .16s ease, background .16s ease;
+  }
+  .tab:hover{color:#D9D3E8}
+  .tab[aria-selected="true"]{background:rgba(228,190,99,.14);color:var(--gold-1)}
+  .btn-copy{
+    appearance:none;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;
+    padding:7px 12px;border-radius:10px;
+    border:1px solid rgba(228,190,99,.28);
+    background:rgba(228,190,99,.05);
+    color:var(--gold-1);
+    font-family:var(--font-ui);font-size:11px;font-weight:600;
+    transition:background .16s ease, border-color .16s ease, transform .12s ease;
+    min-width:86px;justify-content:center;
+  }
+  .btn-copy:hover{background:rgba(228,190,99,.12);border-color:rgba(228,190,99,.5)}
+  .btn-copy:active{transform:scale(.97)}
+  .btn-copy svg{width:12px;height:12px}
+  .json pre{
+    margin:0;padding:15px 16px;
+    max-height:320px;overflow:auto;
+    font-family:var(--font-mono);font-size:11.5px;line-height:1.65;
+    color:#B9B4C9;
+    white-space:pre;
+    tab-size:2;
+    scrollbar-width:thin;scrollbar-color:rgba(228,190,99,.35) transparent;
+  }
+  .json pre::-webkit-scrollbar{width:9px;height:9px}
+  .json pre::-webkit-scrollbar-thumb{background:rgba(228,190,99,.28);border-radius:9px}
+  .json pre::-webkit-scrollbar-track{background:transparent}
+
+  /* ---------- footer ---------- */
+  footer{
+    margin:30px 0 34px;
+    text-align:center;font-size:11px;line-height:1.7;color:#67637A;
+  }
+  footer a{color:#9C97AC;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.14)}
+  footer a:hover{color:var(--gold-1);border-color:rgba(228,190,99,.5)}
+
+  [hidden]{display:none !important}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  @media (max-width:560px){
+    body{padding:22px 14px 0}
+    .tagline{margin:16px 0 22px;font-size:13.5px}
+    .search{grid-template-columns:1fr}
+    .btn-search{height:50px;width:100%}
+    .search input{height:52px}
+    .card{padding:22px 20px 18px;border-radius:24px}
+    .card::after{left:20px;right:20px}
+    .place h1{font-size:27px}
+    .temp{font-size:56px}
+    .reading{gap:10px}
+    .condition img{width:36px;height:36px}
+    .condition .cond-text{font-size:12px}
+    .stat .v{font-size:17px}
+    .json pre{font-size:11px}
+    .json-head{flex-wrap:wrap}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">☁️</div>
+        <div class="wordmark">SKY<span>CRED</span></div>
+      </div>
+      <div class="badge"><span class="dot" aria-hidden="true"></span>Live weather</div>
+    </header>
+
+    <p class="tagline">Check the sky’s <em>credit score</em> before you step out.</p>
+
+    <form class="search" id="searchForm" autocomplete="off" novalidate>
+      <label class="sr-only" for="city">City name</label>
+      <input id="city" name="city" type="text" placeholder="Enter a city name..." autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" />
+      <button class="btn-search" type="submit">Search</button>
+    </form>
+
+    <div class="chips" id="chips" role="group" aria-label="Popular cities"></div>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <article class="card" id="card" aria-label="Current weather" hidden>
+      <div class="card-top">
+        <span class="card-brand">SKYCRED</span>
+        <span class="card-top-right">
+          <span class="card-kicker">Current conditions</span>
+          <svg class="wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M5.5 8.5a9 9 0 0 1 0 7" />
+            <path d="M9 6.2a13 13 0 0 1 0 11.6" />
+            <path d="M12.5 4a17 17 0 0 1 0 16" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="place">
+        <h1 id="cityName">—</h1>
+        <p class="region" id="region"></p>
+        <p class="localtime" id="localtime"></p>
+      </div>
+
+      <div class="reading">
+        <div class="temp-wrap">
+          <span class="temp" id="temp">--</span>
+          <span class="deg" aria-hidden="true">°C</span>
+        </div>
+        <div class="condition">
+          <img id="condIcon" src="" alt="" width="42" height="42" />
+          <div>
+            <span class="cond-text" id="condText">—</span>
+            <span class="feels" id="feels">Feels like —°C</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mood" id="mood">
+        <span class="emoji" id="moodEmoji" aria-hidden="true">🙂</span>
+        <span>
+          <span class="label" id="moodLabel">Mild Mood</span>
+          <span class="advice" id="moodAdvice">Nothing extreme — a balanced day ahead.</span>
+        </span>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="k">Humidity</span>
+          <span class="v"><span id="humidity">--</span><span class="u">%</span></span>
+        </div>
+        <div class="stat">
+          <span class="k">Wind</span>
+          <span class="v"><span id="wind">--</span><span class="u">kph</span></span>
+        </div>
+        <div class="stat">
+          <span class="k">UV Index</span>
+          <span class="v"><span id="uv">--</span></span>
+        </div>
+      </div>
+
+      <div class="card-foot">
+        <span class="num">•••• •••• •••• SKY</span>
+        <span>Valid thru · 24×7</span>
+      </div>
+    </article>
+
+    <section class="json" id="jsonPanel" aria-label="API response" hidden>
+      <div class="json-head">
+        <div class="tabs" role="tablist" aria-label="JSON view">
+          <button class="tab" id="tabFormatted" role="tab" type="button" data-view="formatted" aria-selected="true" aria-controls="jsonCode">Formatted JSON</button>
+          <button class="tab" id="tabRaw" role="tab" type="button" data-view="raw" aria-selected="false" aria-controls="jsonCode">Raw JSON</button>
+        </div>
+        <button class="btn-copy" id="copyBtn" type="button" aria-label="Copy JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" rx="2.5" />
+            <path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14" />
+          </svg>
+          <span id="copyLabel">Copy</span>
+        </button>
+      </div>
+      <pre id="jsonCode" tabindex="0" aria-live="off"></pre>
+    </section>
+
+    <footer>
+      Powered by <a href="https://www.weatherapi.com/" target="_blank" rel="noopener noreferrer">WeatherAPI.com</a> · Not a real credit score, just vibes.
+    </footer>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var ENDPOINT = "/api/weather";
+  var CHIPS = ["Mumbai", "Delhi", "Bengaluru", "Hyderabad", "Chennai", "Kolkata", "Pune", "Ahmedabad", "New York", "London"];
+  var NETWORK_MESSAGE = "Network error — could not reach the weather service.";
+
+  var els = {
+    form: document.getElementById("searchForm"),
+    input: document.getElementById("city"),
+    chips: document.getElementById("chips"),
+    status: document.getElementById("status"),
+    card: document.getElementById("card"),
+    cityName: document.getElementById("cityName"),
+    region: document.getElementById("region"),
+    localtime: document.getElementById("localtime"),
+    temp: document.getElementById("temp"),
+    condIcon: document.getElementById("condIcon"),
+    condText: document.getElementById("condText"),
+    feels: document.getElementById("feels"),
+    mood: document.getElementById("mood"),
+    moodEmoji: document.getElementById("moodEmoji"),
+    moodLabel: document.getElementById("moodLabel"),
+    moodAdvice: document.getElementById("moodAdvice"),
+    humidity: document.getElementById("humidity"),
+    wind: document.getElementById("wind"),
+    uv: document.getElementById("uv"),
+    jsonPanel: document.getElementById("jsonPanel"),
+    jsonCode: document.getElementById("jsonCode"),
+    copyBtn: document.getElementById("copyBtn"),
+    copyLabel: document.getElementById("copyLabel")
+  };
+
+  var chipButtons = [];
+  var activeChip = null;
+  var lastData = null;
+  var currentView = "formatted";
+  var requestId = 0;
+  var copyTimer = null;
+
+  /* ---------------- mood engine ---------------- */
+
+  function getMood(tempC, humidity, windKph) {
+    if (tempC >= 36) {
+      return { emoji: "🔥", label: "Scorching Mode", advice: "Blazing hot — hydrate and stay indoors.", tint: "255,122,69" };
+    }
+    if (tempC <= 8) {
+      return { emoji: "🥶", label: "Freeze Frame", advice: "Bone-chilling cold — bundle up tight.", tint: "110,180,255" };
+    }
+    if (tempC >= 20 && tempC <= 28 && humidity < 60 && windKph < 15) {
+      return { emoji: "😎", label: "Blissful & Breezy", advice: "Textbook perfect weather — go outside.", tint: "110,232,176" };
+    }
+    if (humidity >= 80) {
+      return { emoji: "💦", label: "Sticky Situation", advice: "Heavy, humid air — expect some sweat.", tint: "104,220,226" };
+    }
+    if (windKph >= 30) {
+      return { emoji: "🌪️", label: "Wild & Windy", advice: "Strong gusts — hold onto your hat.", tint: "170,160,255" };
+    }
+    if (tempC > 28) {
+      return { emoji: "☀️", label: "Warm & Sunny", advice: "Pleasant warmth, light layers work.", tint: "255,200,90" };
+    }
+    if (tempC < 20) {
+      return { emoji: "🧥", label: "Cool & Crisp", advice: "A light jacket will serve you well.", tint: "150,196,255" };
+    }
+    return { emoji: "🙂", label: "Mild Mood", advice: "Nothing extreme — a balanced day ahead.", tint: "190,186,235" };
+  }
+
+  /* ---------------- rendering ---------------- */
+
+  function setStatus(message, kind) {
+    els.status.className = "status" + (kind === "error" ? " is-error" : "");
+    els.status.textContent = "";
+    if (!message) return;
+
+    if (kind === "loading") {
+      var spin = document.createElement("span");
+      spin.className = "spinner";
+      spin.setAttribute("aria-hidden", "true");
+      var text = document.createElement("span");
+      text.textContent = message;
+      els.status.appendChild(spin);
+      els.status.appendChild(text);
+    } else {
+      els.status.textContent = message;
+    }
+  }
+
+  function hideResults() {
+    els.card.hidden = true;
+    els.jsonPanel.hidden = true;
+  }
+
+  function iconUrl(icon) {
+    if (!icon) return "";
+    return icon.indexOf("//") === 0 ? "https:" + icon : icon;
+  }
+
+  function render(data) {
+    var location = data.location || {};
+    var current = data.current || {};
+    var condition = current.condition || {};
+    var tempC = Number(current.temp_c);
+    var feelsC = Number(current.feelslike_c);
+    var humidity = Number(current.humidity);
+    var windKph = Number(current.wind_kph);
+    var uv = current.uv;
+    var mood = getMood(tempC, humidity, windKph);
+
+    els.cityName.textContent = location.name || "Unknown place";
+    els.region.textContent = [location.region, location.country].filter(Boolean).join(", ");
+
+    var localtime = String(location.localtime || "").replace("T", " ").slice(0, 16);
+    els.localtime.textContent = localtime ? "Local time: " + localtime : "";
+
+    els.temp.textContent = Math.round(tempC);
+    els.feels.textContent = "Feels like " + Math.round(feelsC) + "°C";
+    els.condText.textContent = condition.text || "—";
+
+    var src = iconUrl(condition.icon);
+    if (src) {
+      els.condIcon.src = src;
+      els.condIcon.alt = condition.text || "Weather condition";
+      els.condIcon.hidden = false;
+    } else {
+      els.condIcon.removeAttribute("src");
+      els.condIcon.alt = "";
+      els.condIcon.hidden = true;
+    }
+
+    els.moodEmoji.textContent = mood.emoji;
+    els.moodLabel.textContent = mood.label;
+    els.moodAdvice.textContent = mood.advice;
+    els.mood.style.background = "rgba(" + mood.tint + ",.12)";
+    els.mood.style.borderColor = "rgba(" + mood.tint + ",.34)";
+
+    els.humidity.textContent = isFinite(humidity) ? humidity : "—";
+    els.wind.textContent = isFinite(windKph) ? windKph : "—";
+    els.uv.textContent = uv === undefined || uv === null || uv === "" ? "—" : uv;
+
+    lastData = data;
+    els.card.hidden = false;
+    els.jsonPanel.hidden = false;
+    setStatus("");
+    setView(currentView);
+  }
+
+  function setView(view) {
+    currentView = view;
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute("data-view") === view;
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    if (!lastData) return;
+    els.jsonCode.textContent = view === "formatted"
+      ? JSON.stringify(lastData, null, 2)
+      : JSON.stringify(lastData);
+    els.jsonCode.scrollTop = 0;
+    els.jsonCode.scrollLeft = 0;
+  }
+
+  /* ---------------- chips ---------------- */
+
+  function buildChips() {
+    CHIPS.forEach(function (city) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = city;
+      btn.setAttribute("aria-pressed", "false");
+      btn.addEventListener("click", function () {
+        setActiveChip(btn);
+        els.input.value = city;
+        load(city);
+      });
+      els.chips.appendChild(btn);
+      chipButtons.push(btn);
+    });
+  }
+
+  function setActiveChip(btn) {
+    activeChip = btn || null;
+    chipButtons.forEach(function (chip) {
+      chip.setAttribute("aria-pressed", chip === activeChip ? "true" : "false");
+    });
+  }
+
+  /* ---------------- fetching ---------------- */
+
+  function load(city) {
+    var q = String(city || "").trim();
+    if (!q) return;
+
+    var id = ++requestId;
+    hideResults();
+    setStatus("Fetching weather for " + q + "…", "loading");
+
+    fetch(ENDPOINT + "?q=" + encodeURIComponent(q), { cache: "no-store" })
+      .then(function (res) {
+        return res.json().catch(function () {
+          throw new Error("NETWORK");
+        }).then(function (data) {
+          return { res: res, data: data };
+        });
+      })
+      .then(function (result) {
+        if (id !== requestId) return;
+        var data = result.data;
+        if (data && data.error) {
+          setStatus(data.error.message || "Could not fetch weather for that city.", "error");
+          return;
+        }
+        if (!result.res.ok) {
+          setStatus("Could not fetch weather for that city.", "error");
+          return;
+        }
+        render(data);
+      })
+      .catch(function () {
+        if (id !== requestId) return;
+        setStatus(NETWORK_MESSAGE, "error");
+      });
+  }
+
+  /* ---------------- events ---------------- */
+
+  els.form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var q = els.input.value.trim();
+    if (!q) return;
+    setActiveChip(null);
+    load(q);
+  });
+
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      setView(tab.getAttribute("data-view"));
+    });
+  });
+
+  els.copyBtn.addEventListener("click", function () {
+    if (!lastData) return;
+    var text = currentView === "formatted"
+      ? JSON.stringify(lastData, null, 2)
+      : JSON.stringify(lastData);
+
+    var done = function () {
+      els.copyLabel.textContent = "Copied!";
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () {
+        els.copyLabel.textContent = "Copy";
+      }, 1200);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
+  });
+
+  function legacyCopy(text, done) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "-1000px";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+    document.body.removeChild(area);
+    done();
+  }
+
+  /* ---------------- boot ---------------- */
+
+  buildChips();
+  setActiveChip(chipButtons[0]);
+  load("Mumbai");
+})();
+</script>
+</body>
+</html>
